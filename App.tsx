@@ -1,45 +1,53 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+import React, { useEffect, useState } from 'react';
+import { View, Text, StyleSheet } from 'react-native';
+import { Camera, useCameraDevice } from 'react-native-vision-camera';
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+export default function App() {
 
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+  const device = useCameraDevice('front');
+  const [hasPermission, setHasPermission] = useState(false);
+
+  useEffect(() => {
+    getPermission();
+  }, []);
+
+  async function getPermission() {
+    const permission = await Camera.requestCameraPermission();
+    setHasPermission(permission === 'granted');
+  }
+
+  if (!hasPermission) {
+    return (
+      <View style={styles.center}>
+        <Text>No Camera Permission</Text>
+      </View>
+    );
+  }
+
+  if (device == null) {
+    return (
+      <View style={styles.center}>
+        <Text>Loading Camera...</Text>
+      </View>
+    );
+  }
 
   return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
-  );
-}
-
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
-
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
+    <View style={{ flex: 1 }}>
+      <Camera
+        style={{ flex: 1 }}
+        device={device}
+        isActive={true}
       />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  center: {
     flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-});
-
-export default App;
+}
+);
